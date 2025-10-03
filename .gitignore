@@ -1,0 +1,60 @@
+## Archivos de compilación y dependencias
+bin/
+obj/
+out/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.log
+
+## Archivos de usuario y configuración local
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Archivos de publicación
+publish/
+*.dbmdl
+*.bak
+*.sql
+
+## Archivos de entorno y secretos
+.env
+appsettings.Development.json
+secrets.json
+
+## Paquetes y dependencias
+packages/
+*.nupkg
+*.snupkg
+
+## Archivos de Razor y cache
+*.cshtml.cs.cache
+*.cshtml.g.cs
+*.cshtml.g.cshtml.cs
+
+## Archivos de configuración de IIS
+*.vs/
+.vsconfig
+*.db
+
+## Archivos de sistema
+Thumbs.db
+Desktop.ini
+
+## Archivos de test y cobertura
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+## Archivos de NuGet
+.nuget/
+
+## Archivos de Docker
+docker-compose.override.yml
+*.tar
