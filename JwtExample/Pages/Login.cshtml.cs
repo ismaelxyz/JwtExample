@@ -85,6 +85,12 @@ namespace JwtExample.Pages
                 new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, user.Email ?? string.Empty)
             };
 
+            // include avatar path in token claims if present (stored as uploads/<file>)
+            if (!string.IsNullOrEmpty(user.AvatarPath))
+            {
+                claims.Add(new System.Security.Claims.Claim("avatar", user.AvatarPath));
+            }
+
             if (string.IsNullOrEmpty(secret)) throw new InvalidOperationException("JwtSettings:Secret is not configured.");
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

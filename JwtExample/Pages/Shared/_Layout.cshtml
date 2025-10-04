@@ -11,6 +11,7 @@
 </head>
 
 <body>
+    @inject JwtExample.Data.ApplicationDbContext _db
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
@@ -35,10 +36,35 @@
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
                                     role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <!-- For simplicity show the default avatar. Profile page shows the real avatar. -->
-                                    <img src="/uploads/default-avatar.png" alt="avatar" class="rounded-circle me-2"
-                                        style="width:28px;height:28px;object-fit:cover;" />
-                                    @User.Identity.Name
+                                    @{
+                                        var avatarUrl = "/uploads/default-avatar.png";
+                                        try
+                                        {
+                                            var idClaim = User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                            if (!string.IsNullOrEmpty(idClaim) && int.TryParse(idClaim, out var userId))
+                                            {
+                                                var user = _db.Users.Find(userId);
+                                                if (user != null && !string.IsNullOrEmpty(user.AvatarPath))
+                                                {
+                                                    avatarUrl = user.AvatarPath.StartsWith("/") ? user.AvatarPath : "/" + user.AvatarPath;
+                                                }
+                                                else
+                                                {
+                                                    // fallback to token claim if DB doesn't have it
+                                                    var avatarClaim = User?.FindFirst("avatar")?.Value;
+                                                    if (!string.IsNullOrEmpty(avatarClaim))
+                                                    {
+                                                        avatarUrl = avatarClaim.StartsWith("/") ? avatarClaim : "/" + avatarClaim;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        catch { /* swallow DB errors to not break layout */ }
+                                    }
+                                    <img src="@avatarUrl" alt="avatar" class="rounded-circle me-2"
+                                        style="width:28px;height:28px;object-fit:cover;"
+                                        onerror="this.src='/uploads/default-avatar.png'" />
+                                    @(User?.Identity?.Name ?? string.Empty)
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                     <li><a class="dropdown-item" asp-page="/Profile">Profile</a></li>

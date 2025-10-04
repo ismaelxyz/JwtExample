@@ -14,6 +14,11 @@ var jwtSection = builder.Configuration.GetSection("JwtSettings");
 var issuer = jwtSection.GetValue<string>("Issuer");
 var audience = jwtSection.GetValue<string>("Audience");
 var secret = jwtSection.GetValue<string>("Secret");
+if (string.IsNullOrEmpty(secret))
+{
+    throw new InvalidOperationException("JwtSettings:Secret is not configured. Please set JwtSettings:Secret in configuration.");
+}
+
 var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
 
 builder.Services.AddAuthentication(options =>

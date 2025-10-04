@@ -103,6 +103,12 @@ namespace JwtExample.Pages
                 new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, user.Email)
             };
 
+            // include avatar path if user uploaded one
+            if (!string.IsNullOrEmpty(user.AvatarPath))
+            {
+                claims.Add(new System.Security.Claims.Claim("avatar", user.AvatarPath));
+            }
+
             // create JWT and set as HttpOnly cookie
             var token = CreateJwtToken(user);
             var cookieOptions = new CookieOptions
