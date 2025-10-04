@@ -4,31 +4,37 @@
     ViewData["Title"] = "Register User";
 }
 
-<h2>Register User</h2>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6">
+        <div class="card-elevated">
+            <h2>Register User</h2>
 
-<form method="post" enctype="multipart/form-data">
-    <div class="mb-3">
-        <label asp-for="Input.Alias" class="form-label"></label>
-        <input asp-for="Input.Alias" class="form-control" />
-        <span asp-validation-for="Input.Alias" class="text-danger"></span>
+            <form method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label asp-for="Input.Alias" class="form-label"></label>
+                    <input asp-for="Input.Alias" class="form-control" />
+                    <span asp-validation-for="Input.Alias" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.FullName" class="form-label"></label>
+                    <input asp-for="Input.FullName" class="form-control" />
+                    <span asp-validation-for="Input.FullName" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Age" class="form-label"></label>
+                    <input asp-for="Input.Age" class="form-control" type="number" />
+                    <span asp-validation-for="Input.Age" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Avatar</label>
+                    <input asp-for="AvatarFile" type="file" class="form-control" />
+                    <span asp-validation-for="AvatarFile" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Input.FullName" class="form-label"></label>
-        <input asp-for="Input.FullName" class="form-control" />
-        <span asp-validation-for="Input.FullName" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.Age" class="form-label"></label>
-        <input asp-for="Input.Age" class="form-control" type="number" />
-        <span asp-validation-for="Input.Age" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">Avatar</label>
-        <input asp-for="AvatarFile" type="file" class="form-control" />
-        <span asp-validation-for="AvatarFile" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Register</button>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
