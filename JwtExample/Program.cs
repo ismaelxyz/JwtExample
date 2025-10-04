@@ -13,11 +13,11 @@ builder.Services.AddDbContext<JwtExample.Data.ApplicationDbContext>(options =>
 
 var app = builder.Build();
 
-// ensure database is created
+// apply pending migrations at startup (use migrations rather than EnsureCreated)
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<JwtExample.Data.ApplicationDbContext>();
-    db.Database.EnsureCreated();
+    db.Database.Migrate();
 }
 
 // Configure the HTTP request pipeline.
