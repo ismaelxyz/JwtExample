@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 using JwtExample.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -92,6 +95,25 @@ namespace JwtExample.Pages
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
+            // sign in the newly registered user
+            var claims = new List<System.Security.Claims.Claim>
+            {
+                new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, user.Alias),
+                new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, user.Email)
+            };
+
+            // create JWT and set as HttpOnly cookie
+            var token = CreateJwtToken(user);
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddMinutes(int.Parse(HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetSection("JwtSettings").GetValue<string>("ExpiresMinutes") ?? "60"))
+            };
+            Response.Cookies.Append("AuthToken", token, cookieOptions);
+
             // success toast
             TempData["ToastMessage"] = "Registration successful. You can now log in.";
             TempData["ToastType"] = "success";
@@ -111,6 +133,29 @@ namespace JwtExample.Pages
 
             // store as: iterations.salt.base64.hash.base64
             return $"100000.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
+        }
+
+        private string CreateJwtToken(Models.User user)
+        {
+            var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetSection("JwtSettings");
+            var issuer = config.GetValue<string>("Issuer");
+            var audience = config.GetValue<string>("Audience");
+            var secret = config.GetValue<string>("Secret");
+            var expiresMinutes = config.GetValue<int>("ExpiresMinutes");
+
+            var claims = new List<System.Security.Claims.Claim>
+            {
+                new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, user.Alias),
+                new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, user.Email)
+            };
+
+            if (string.IsNullOrEmpty(secret)) throw new InvalidOperationException("JwtSettings:Secret is not configured.");
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(issuer, audience, claims, expires: DateTime.UtcNow.AddMinutes(expiresMinutes), signingCredentials: creds);
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }

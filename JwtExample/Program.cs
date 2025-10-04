@@ -1,10 +1,56 @@
 using Microsoft.EntityFrameworkCore;
 using JwtExample.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+// JWT authentication (reads token from AuthToken cookie)
+var jwtSection = builder.Configuration.GetSection("JwtSettings");
+var issuer = jwtSection.GetValue<string>("Issuer");
+var audience = jwtSection.GetValue<string>("Audience");
+var secret = jwtSection.GetValue<string>("Secret");
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
+            ValidateAudience = true,
+            ValidAudience = audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = key,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+
+        // Read token from cookie if Authorization header is not present
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                if (string.IsNullOrEmpty(ctx.Token))
+                {
+                    if (ctx.Request.Cookies.TryGetValue("AuthToken", out var token))
+                    {
+                        ctx.Token = token;
+                    }
+                }
+                return Task.CompletedTask;
+            }
+        };
+    });
 
 // Configure EF Core with SQL Server
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -37,6 +83,7 @@ Directory.CreateDirectory(uploadsPath);
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
