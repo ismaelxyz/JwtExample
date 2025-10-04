@@ -10,6 +10,16 @@ namespace JwtExample.Models
         [StringLength(100)]
         public string Alias { get; set; } = string.Empty;
 
+        [Required]
+        [EmailAddress]
+        [StringLength(200)]
+        public string Email { get; set; } = string.Empty;
+
+        // Stored password hash (do not store plain text passwords)
+        [Required]
+        [StringLength(200)]
+        public string PasswordHash { get; set; } = string.Empty;
+
         [Range(0, 150)]
         public int Age { get; set; }
 
